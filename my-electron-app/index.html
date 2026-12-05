@@ -2,22 +2,138 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8">
-    <!-- https://developer.mozilla.org/en-US/docs/Web/HTTP/CSP -->
     <meta
       http-equiv="Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
+      content="default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; style-src 'self'; img-src 'self' data:; media-src 'self' blob:; worker-src 'self' blob:; connect-src 'self' blob:"
     >
-    <meta
-      http-equiv="X-Content-Security-Policy"
-      content="default-src 'self'; script-src 'self'"
-    >
-    <title>Hello from Electron renderer!</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#071c2b">
+    <title>Posture Pal</title>
     <link rel="stylesheet" href="styles.css">
   </head>
-
   <body>
-    <!-- <img src="assets/shrimp_mockup.svg" alt="Ex" draggable="false" id="shrimp-mockup"> -->
-    <img src="assets/seahorse_mockup.svg" alt="Ex" draggable="false" id="seahorse-mockup">
-     <!-- <p> Test</p> -->
+    <main id="pet-view" class="view pet-view">
+      <img id="pet-image" class="pet-mascot" src="assets/seahorse_mockup.svg" alt="Your seahorse companion" draggable="false">
+      <button id="open-dashboard" class="pet-dashboard-button" type="button" aria-label="Open dashboard" title="Open dashboard">↗</button>
+    </main>
+
+    <main id="dashboard-view" class="view dashboard-view" hidden>
+      <header class="dashboard-header">
+        <div class="brand-lockup">
+          <div class="brand-mark" aria-hidden="true">〰</div>
+          <div>
+            <p class="eyebrow">YOUR UNDERWATER WORKSPACE</p>
+            <h1>Posture Pal <span>Dashboard</span></h1>
+          </div>
+        </div>
+        <div class="header-actions">
+          <span class="privacy-note"><span class="status-dot"></span> Camera stays on your device</span>
+          <button id="back-to-pet" class="button button-quiet" type="button">Back to pet</button>
+        </div>
+      </header>
+
+      <section class="welcome-row">
+        <div>
+          <p class="eyebrow">A GENTLE CHECK-IN</p>
+          <h2>Make a little room to feel good.</h2>
+          <p class="subheading">Small posture resets add up. Your companion is here to keep you company.</p>
+        </div>
+        <aside class="tip-card">
+          <span class="tip-icon" aria-hidden="true">✦</span>
+          <div>
+            <p class="eyebrow">A TIP FOR YOU</p>
+            <p id="daily-tip">Remember to take a short break every 20 minutes.</p>
+          </div>
+        </aside>
+      </section>
+
+      <section class="dashboard-grid">
+        <article class="card camera-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">CALIBRATION</p>
+              <h3>Camera &amp; posture check</h3>
+            </div>
+            <span id="camera-badge" class="badge">Camera off</span>
+          </div>
+          <div class="video-frame">
+            <video id="camera-video" autoplay muted playsinline aria-label="Live webcam preview"></video>
+            <canvas id="pose-canvas" class="pose-canvas" aria-hidden="true"></canvas>
+            <div id="video-placeholder" class="video-placeholder">
+              <span class="camera-icon" aria-hidden="true">◉</span>
+              <p>Your live preview will appear here</p>
+              <small>Position your head and shoulders in view</small>
+            </div>
+            <div id="pose-metrics" class="pose-metrics" hidden>
+              <span id="eye-metric" class="pose-metric">
+                <i></i><span>Eye distance</span><strong id="eye-distance-value">Waiting</strong>
+              </span>
+              <span id="shoulder-metric" class="pose-metric">
+                <i></i><span>Shoulders</span><strong id="shoulder-value">Waiting</strong>
+              </span>
+            </div>
+            <div class="video-overlay">
+              <span id="pose-indicator" class="pose-indicator"></span>
+              <span id="pose-label">Not monitoring</span>
+            </div>
+          </div>
+          <div class="camera-footer">
+            <div class="camera-instructions">
+              <p id="camera-message" class="notice" role="status">Start the camera to calibrate your position and begin tracking.</p>
+              <p id="calibration-status" class="calibration-status" role="status">Sit comfortably upright, then calibrate to personalize your checks.</p>
+            </div>
+            <div class="camera-actions">
+              <button id="calibrate-posture" class="button button-secondary" type="button" disabled>Calibrate posture</button>
+              <button id="camera-toggle" class="button button-primary" type="button">Start camera</button>
+            </div>
+          </div>
+        </article>
+
+        <article class="card posture-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">YOUR WEEK</p>
+              <h3>Posture over time</h3>
+            </div>
+            <span class="chart-legend"><i></i> Upright time</span>
+          </div>
+          <div id="posture-chart" class="chart" role="img" aria-label="Upright posture across the last seven days"></div>
+          <div class="chart-summary">
+            <span id="weekly-summary">Start a posture check to build your history.</span>
+            <span class="chart-range">Last 7 days</span>
+          </div>
+        </article>
+
+        <article class="card calendar-card">
+          <div class="card-heading">
+            <div>
+              <p class="eyebrow">YOUR ROUTINE</p>
+              <h3>Activity calendar</h3>
+            </div>
+            <div class="calendar-controls">
+              <button id="previous-month" class="icon-button small" type="button" aria-label="Previous month">‹</button>
+              <span id="calendar-month" class="calendar-month"></span>
+              <button id="next-month" class="icon-button small" type="button" aria-label="Next month">›</button>
+            </div>
+          </div>
+          <div class="calendar-grid calendar-weekdays" aria-hidden="true">
+            <span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span><span>Sun</span>
+          </div>
+          <div id="calendar-days" class="calendar-grid calendar-days" aria-label="Posture activity by day"></div>
+          <p class="calendar-key"><i></i> A day with posture activity</p>
+        </article>
+
+        <article class="card companion-card">
+          <div>
+            <p class="eyebrow">YOUR COMPANION</p>
+            <h3>One small reset at a time</h3>
+            <p id="companion-copy">When your camera is on, your pal will gently reflect your posture.</p>
+          </div>
+          <img id="dashboard-pet-image" src="assets/seahorse_mockup.svg" alt="" draggable="false">
+        </article>
+      </section>
+      <footer class="dashboard-footer">Posture Pal offers gentle reminders, not medical advice.</footer>
+    </main>
+    <script type="module" src="renderer.js"></script>
   </body>
 </html>
