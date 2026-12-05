@@ -12,6 +12,7 @@ html,
 body {
     scrollbar-width: none;
     -ms-overflow-style: none;
+    background: transparent;
 }
 
 html::-webkit-scrollbar,
@@ -20,7 +21,12 @@ body::-webkit-scrollbar {
 }
 
 img {
-  max-width: 100vw;
-  max-height: 100vh;
-  object-fit: contain;
+    max-width: 100vw;
+    max-height: 100vh;
+    object-fit: contain;
+
+    app-region: drag; /* Ignore warning */
+    -webkit-app-region: drag;
+    /* Fallback for older Chromium versions */
+    user-select: none;
 }
