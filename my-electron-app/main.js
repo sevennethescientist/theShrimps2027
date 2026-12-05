@@ -12,6 +12,8 @@ const createWindow = () => {
     maximizable: false,
     fullscreenable: false,
     frame: false,
+    alwaysOnTop: true,
+    transparent: true
   })
 
   win.loadFile('index.html')
